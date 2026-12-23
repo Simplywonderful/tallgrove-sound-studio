@@ -1,0 +1,32 @@
+feature,area,priority,original,clone,notes
+Make instrumental music from a text description,create,must,yes,yes,built-in composer
+Make a sung song from your own lyrics,create,must,yes,partial,built-in plays the tune; singing uses a free AI host and is tested only against a stand-in so far
+Make sound effects from a text description,create,must,yes,yes,38 effects; not free-form
+Choose the length,create,must,yes,yes,up to 2 minutes
+Get more than one take to choose from,create,must,yes,yes,
+Instrumental or vocal switch,create,must,yes,yes,
+Play with a waveform and seek,listen,must,yes,yes,
+Download MP3,export,must,yes,yes,
+Library of everything you made,library,must,yes,yes,
+Set style tempo key and mood by hand,create,should,yes,yes,mood is set through style
+Reuse the settings of an earlier sound,refine,should,yes,yes,
+New take of a sound you like,refine,should,yes,yes,
+Extend a track,refine,should,yes,partial,built-in music only
+Trim and fade,refine,should,yes,yes,
+Seamless loops,create,should,yes,yes,WAV is exact; MP3 has a tiny gap
+Separate parts (stems),export,should,yes,partial,built-in music only
+Download WAV,export,should,yes,yes,
+Favourites and search,library,should,yes,yes,
+Lyric starting points,create,should,yes,yes,six original lyrics
+Control song sections one by one,create,could,yes,no,
+Restyle an uploaded recording (cover),refine,could,yes,no,
+Regenerate one part of a track (inpainting),refine,could,yes,no,
+Mobile apps,platform,could,yes,no,
+Voice cloning and personas,create,could,yes,skip,safety risk in a children's product
+Public feed and sharing,social,could,yes,skip,Tallgrove has no open feeds
+Built-in composer with no account credits or internet,fixes,must,no,yes,X1
+Licence record on every sound,fixes,must,no,yes,X3
+Shows what it understood from your words,fixes,should,no,yes,X4
+Child-safe loudness and soft starts,fixes,must,no,yes,X5
+Hand-over to Tallgrove's Studio under 2 MB,fixes,must,no,yes,X6
+Jobs survive a refresh and keep settings on failure,fixes,should,no,yes,X7

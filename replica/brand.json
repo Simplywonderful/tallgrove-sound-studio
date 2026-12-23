@@ -1,0 +1,25 @@
+{
+ "name": "Tallgrove Sound Studio",
+ "avoid": [
+  "Suno",
+  "ElevenLabs",
+  "Eleven Music",
+  "Stable Audio",
+  "AIVA",
+  "Beatoven",
+  "Mubert",
+  "Boomy",
+  "Riffusion",
+  "Lyria",
+  "Firefly"
+ ],
+ "domains": [
+  "suno.com",
+  "udio.com",
+  "elevenlabs.io",
+  "stability.ai",
+  "aiva.ai"
+ ],
+ "colors": [],
+ "_note": "Udio is left out of avoid because the tool matches it inside studio and audio. It is checked as a whole word: grep -rniw udio"
+}
