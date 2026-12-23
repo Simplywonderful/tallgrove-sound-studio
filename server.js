@@ -50,6 +50,8 @@ async function handle(req, res) {
   return sendFile(req, res, f);
 }
 const server = http.createServer((req, res) => handle(req, res).catch((e) => { if (e instanceof BadRequest) return json(res, 400, { error: e.message, field: e.field }); if (e instanceof URIError) return json(res, 400, { error: "Bad address." }); console.error(e); if (!res.headersSent) json(res, 500, { error: "Something went wrong in the studio. Try again." }); else res.destroy(); }));
+// The usual 5 seconds is too short on a busy PC: a connection could close just as the page used it again.
+server.keepAliveTimeout = 75_000; server.headersTimeout = 80_000;
 server.on("error", (e) => { console.error(e.code === "EADDRINUSE" ? `Port ${PORT} is already in use. The studio may already be open at http://localhost:${PORT}` : e.message); process.exit(1); });
 server.listen(PORT, HOST, () => console.log(`Tallgrove Sound Studio is open at http://localhost:${PORT}`));
 for (const s of ["SIGINT", "SIGTERM"]) process.on(s, () => { studio.close(); server.close(); process.exit(0); });

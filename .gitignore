@@ -4,3 +4,6 @@ data/
 !.env.example
 test-results/
 playwright-report/
+dist/
+dist-test/
+.wrangler/

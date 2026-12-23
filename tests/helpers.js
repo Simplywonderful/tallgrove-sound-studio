@@ -3,14 +3,16 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { toWav } from "../lib/files.js";
+import { toWav, toMp3 } from "../lib/files.js";
 export const root = new URL("..", import.meta.url);
 export const tone = (sec = 1, rate = 44100) => { const L = new Float32Array(sec * rate); for (let i = 0; i < L.length; i++) L[i] = 0.3 * Math.sin(i * 2 * Math.PI * 440 / rate); return toWav(L, L); };
-/** A stand-in for the AI host, speaking the same queue protocol. mode: ok, quota, broken, silent, elsewhere, hang */
+const mp3Tone = () => { const L = Float32Array.from({ length: 88200 }, (_, i) => 0.3 * Math.sin(i * 2 * Math.PI * 440 / 44100)); return toMp3(L, L, 128); };
+/** A stand-in for the AI host, speaking the same queue protocol. mode: ok, mp3, quota, broken, silent, elsewhere, hang */
 export async function fakeAi() {
   const seen = []; const st = { mode: "ok" };
   const s = http.createServer(async (q, r) => {
     const url = `http://127.0.0.1:${s.address().port}`;
+    r.setHeader("access-control-allow-origin", "*"); r.setHeader("access-control-allow-headers", "*"); if (q.method === "OPTIONS") return r.end();
     if (q.url === "/config") return r.end(JSON.stringify({ api_prefix: "/gradio_api", dependencies: [{ id: 3, api_name: "generate" }] }));
     if (q.url.endsWith("/queue/join")) { let b = ""; for await (const c of q) b += c; seen.push({ body: JSON.parse(b), auth: q.headers.authorization }); return r.end('{"event_id":"1"}'); }
     if (q.url.includes("/queue/data")) {
@@ -21,7 +23,7 @@ export async function fakeAi() {
       else say({ msg: "process_completed", success: true, output: { data: [{ url: st.mode === "elsewhere" ? "http://169.254.169.254/x.wav" : `${url}/out.wav` }] } });
       return r.end();
     }
-    if (q.url === "/out.wav") return r.end(st.mode === "silent" ? toWav(new Float32Array(44100), new Float32Array(44100)) : tone(2, 44100));
+    if (q.url === "/out.wav") return r.end(st.mode === "mp3" ? mp3Tone() : st.mode === "silent" ? toWav(new Float32Array(44100), new Float32Array(44100)) : tone(2, 44100));
     r.statusCode = 404; r.end();
   });
   await new Promise((ok) => s.listen(0, "127.0.0.1", ok)); return { url: `http://127.0.0.1:${s.address().port}`, seen, st, close: () => { s.closeAllConnections(); s.close(); } };

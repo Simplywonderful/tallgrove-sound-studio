@@ -76,3 +76,6 @@ code { background: var(--surface); padding: 2px 6px; border-radius: 6px; overflo
 .stack, .stack-lg, .create, .list > li:not(.sound), .player, .empty { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .create { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } }
 h1, h2, h3, p, strong { overflow-wrap: anywhere; }
+
+.signin { max-width: 26rem; margin-inline: auto; }
+nav[hidden] { display: none; }

@@ -4,7 +4,15 @@ export function h(tag, props = {}, ...kids) {
   for (const [k, v] of Object.entries(props)) { if (v == null) continue; if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else el.setAttribute(k, v); }
   el.append(...kids.flat().filter((x) => x != null && x !== false)); return el;
 }
+/** The online version answers requests in the page itself. Without it, they go to the studio's own server. */
+let backend = null; export const setBackend = (b) => { backend = b; };
+/** The address of a file to download. */
+export async function fileLink(s, ext) {
+  if (backend) return backend.fileLink(s, ext);
+  const u = `/files/${s.id}.${ext}`, x = await fetch(u, { method: "HEAD" }); if (!x.ok) throw new Error("The file could not be made. Try again."); return `${u}?download`;
+}
 export async function api(path, method = "GET", body) {
+  if (backend) return backend.api(path, method, body);
   let r; try { r = await fetch(path, { method, headers: body ? { "content-type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined }); } catch { throw new Error("The studio is not running. Start it again, then retry."); }
   const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error ?? "Something went wrong. Try again."), { field: j.field }); return j;
 }
@@ -26,7 +34,7 @@ export const player = (() => {
   const a = new Audio(); let cur = null, raf; const subs = new Set(), tell = () => subs.forEach((f) => f()); a.preload = "auto";
   const tick = () => { tell(); if (!a.paused) raf = requestAnimationFrame(tick); };
   for (const e of ["play", "pause", "ended", "seeked", "loadedmetadata"]) a.addEventListener(e, () => { cancelAnimationFrame(raf); tick(); }); a.addEventListener("error", () => { if (cur) toast("That sound could not be played."); });
-  const load = (s) => { if (cur !== s.id) { cur = s.id; a.src = `/files/${s.id}.wav`; a.loop = s.loops; } }, start = () => a.play().catch((e) => { if (e.name !== "AbortError") toast("That sound could not be played."); });
+  const load = (s) => { if (cur !== s.id) { cur = s.id; a.src = s.src ?? `/files/${s.id}.wav`; a.loop = s.loops; } }, start = () => a.play().catch((e) => { if (e.name !== "AbortError") toast("That sound could not be played."); });
   const at = (s) => (cur === s.id ? a.currentTime : 0), on = (s) => cur === s.id && !a.paused, sub = (el, f) => { const g = () => { if (g.seen && !el.isConnected) subs.delete(g); else { g.seen ||= el.isConnected; f(); } }; subs.add(g); f(); };
   return { at, on, sub, stop() { a.pause(); cur = null; a.removeAttribute("src"); }, seek(s, t) { load(s); const go = () => { a.currentTime = Math.max(0, Math.min(s.seconds - 0.01, t)); tell(); }; if (a.readyState) go(); else a.addEventListener("loadedmetadata", go, { once: true }); },
     button(s, xl) { const b = h("button", { class: `play${xl ? " xl" : ""}`, type: "button", onclick: () => { if (on(s)) a.pause(); else { load(s); start(); } } }); let was; sub(b, () => { const v = on(s); if (v === was) return; was = v; b.replaceChildren(icon(v ? "pause" : "play")); b.setAttribute("aria-label", `${v ? "Pause" : "Play"} ${s.title}`); }); return b; },
