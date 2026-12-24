@@ -27,4 +27,4 @@ Sign in, make one effect, reload, play it, download it, delete it. Then open the
 - Free Supabase holds 1 GB of files, about 80 minutes of sound, and pauses a project nobody uses for a week.
 - Nothing is backed up on the free plan. Download what you want to keep.
 - AI songs need the page to stay open.
-- Sounds already on your PC are not moved across.
+- Sounds on your PC are not moved across by themselves. Fill in `.env.cloud`, then run `node cloud/copy-from-pc.js "path/to/data"`. It asks you to sign in, copies what is missing and leaves the PC copies alone.
